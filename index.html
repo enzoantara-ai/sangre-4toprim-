@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Juego: La Sangre y sus componentes · 4to grado · Wise House School</title>
+<style>
+  :root{
+    --rojo:#C1121F; --rojo-osc:#8B0000; --rojo-cl:#FCEBEB;
+    --verde:#639922; --verde-cl:#EAF3DE; --verde-osc:#27500A;
+    --ambar:#EF9F27; --ambar-cl:#FAEEDA;
+    --azul:#378ADD; --azul-cl:#E6F1FB; --azul-osc:#0C447C;
+    --gris:#F1EFE8; --texto:#2b2b2b; --borde:#e2ded4;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(160deg,#fff5f5,#f6fbf2);color:var(--texto);line-height:1.55;padding:16px;min-height:100vh}
+  .cont{max-width:820px;margin:0 auto}
+  header{background:linear-gradient(135deg,var(--rojo-osc),var(--rojo));color:#fff;border-radius:18px;padding:22px 26px;margin-bottom:18px;box-shadow:0 6px 20px rgba(139,0,0,.18)}
+  header h1{font-size:22px;margin-bottom:4px}
+  header p{font-size:13px;opacity:.92}
+  .lema{font-style:italic;font-size:12px;opacity:.8;margin-top:8px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  nav button{border:1px solid var(--borde);background:#fff;border-radius:30px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;color:var(--texto)}
+  nav button:hover{background:var(--rojo-cl)}
+  nav button.activo{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+  .seccion{display:none;background:#fff;border:1px solid var(--borde);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .seccion.activa{display:block;animation:aparecer .3s ease}
+  @keyframes aparecer{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2{color:var(--rojo);font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  h3{font-size:15px;margin:16px 0 8px;color:var(--rojo-osc)}
+  p.intro{font-size:14px;color:#555;margin-bottom:16px}
+  .card{border:1px solid var(--borde);border-radius:12px;padding:16px;margin-bottom:14px;background:#fdfdfc}
+  .pregunta{font-weight:600;font-size:15px;margin-bottom:12px}
+  .opciones{display:flex;flex-direction:column;gap:8px}
+  .opcion{border:1.5px solid var(--borde);border-radius:10px;padding:11px 14px;font-size:14px;cursor:pointer;transition:.15s;background:#fff;text-align:left;font-family:inherit;color:var(--texto)}
+  .opcion:hover{background:var(--rojo-cl);border-color:var(--rojo)}
+  .opcion.correcta{background:var(--verde-cl);border-color:var(--verde);color:var(--verde-osc);font-weight:600}
+  .opcion.incorrecta{background:var(--rojo-cl);border-color:var(--rojo);color:var(--rojo)}
+  .opcion:disabled{cursor:default}
+  .feedback{margin-top:10px;font-size:13px;padding:9px 12px;border-radius:8px;display:none}
+  .feedback.bien{display:block;background:var(--verde-cl);color:var(--verde-osc);border:1px solid var(--verde)}
+  .feedback.mal{display:block;background:var(--ambar-cl);color:#854F0B;border:1px solid var(--ambar)}
+  .barra-progreso{height:8px;background:var(--gris);border-radius:5px;overflow:hidden;margin:16px 0}
+  .barra-fill{height:100%;background:var(--verde);width:0;transition:width .4s}
+  .resultado-final{text-align:center;padding:24px;border-radius:14px;background:var(--verde-cl);border:2px solid var(--verde);display:none;margin-top:18px}
+  .resultado-final.show{display:block;animation:aparecer .4s}
+  .resultado-final .emoji{font-size:48px;margin-bottom:8px}
+  .resultado-final .puntaje{font-size:30px;font-weight:800;color:var(--verde-osc);margin:6px 0}
+  .btn{display:inline-block;border:none;border-radius:30px;padding:11px 24px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn-rojo{background:var(--rojo);color:#fff}
+  .btn-rojo:hover{background:var(--rojo-osc)}
+  .btn-verde{background:var(--verde);color:#fff}
+  .btn-verde:hover{filter:brightness(.92)}
+  .dinamica{background:var(--ambar-cl);border:1px solid var(--ambar);border-radius:12px;padding:16px;font-size:14px}
+  .dinamica ul{margin:8px 0 8px 18px}
+  .dinamica li{margin-bottom:6px}
+  .comp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+  .comp{border:1px solid var(--borde);border-radius:12px;padding:14px;text-align:center}
+  .comp .ico{font-size:34px}
+  .comp h4{font-size:15px;margin:6px 0 4px}
+  .comp p{font-size:12.5px;color:#555}
+  .sol-item{border-left:3px solid var(--verde);background:var(--verde-cl);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:10px;font-size:14px}
+  .sol-item b{color:var(--verde-osc)}
+  .tabla{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+  .tabla th,.tabla td{border:1px solid var(--borde);padding:8px 10px;text-align:left}
+  .tabla th{background:var(--rojo-cl);color:var(--rojo-osc)}
+  footer{text-align:center;font-size:12px;color:#999;padding:16px;font-style:italic}
+  .memoria{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+  .memo-card{aspect-ratio:1;border-radius:10px;background:var(--rojo);color:transparent;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;user-select:none;transition:.2s;border:2px solid var(--rojo-osc);text-align:center;padding:4px}
+  .memo-card.volteada{background:#fff;color:var(--texto);font-size:12px;font-weight:600}
+  .memo-card.encontrada{background:var(--verde-cl);color:var(--verde-osc);border-color:var(--verde);cursor:default;font-size:11px;font-weight:600}
+  @media(max-width:520px){.memoria{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="cont">
+  <header>
+    <h1>🩸 La Sangre y sus componentes</h1>
+    <p>Ciencia y Tecnología · 4to grado de Primaria · Prof. Enzo Antara</p>
+    <p class="lema">Institución Educativa Privada Wise House School</p>
+    <p class="lema">"Hoy pequeños emprendedores, mañana grandes líderes"</p>
+  </header>
+
+  <nav>
+    <button class="activo" onclick="mostrar('aprende',this)">📖 Aprende</button>
+    <button onclick="mostrar('quiz',this)">🎯 Quiz</button>
+    <button onclick="mostrar('memoria',this)">🧠 Memoria</button>
+  </nav>
+
+  <!-- APRENDE -->
+  <section id="aprende" class="seccion activa">
+    <h2>📖 Aprende: ¿Qué es la sangre?</h2>
+    <p class="intro">La sangre es un <b>líquido vital</b> que recorre todo tu cuerpo transportando el oxígeno y las sustancias que necesitas para vivir. Está compuesta por <b>4 componentes</b>. ¡Conócelos!</p>
+    <div class="comp-grid">
+      <div class="comp"><div class="ico">🔴</div><h4>Glóbulos rojos</h4><p>Transportan el oxígeno. La hemoglobina les da el color rojo.</p></div>
+      <div class="comp"><div class="ico">⚪</div><h4>Glóbulos blancos</h4><p>Defienden el cuerpo de microbios y enfermedades.</p></div>
+      <div class="comp"><div class="ico">🟡</div><h4>Plaquetas</h4><p>Reparan heridas y hacen que la sangre se coagule.</p></div>
+      <div class="comp"><div class="ico">💧</div><h4>Plasma</h4><p>Líquido donde flotan todas las células de la sangre.</p></div>
+    </div>
+    <table class="tabla">
+      <tr><th>Componente</th><th>Función</th></tr>
+      <tr><td>Glóbulos rojos (hematíes)</td><td>Transportan el oxígeno por el cuerpo</td></tr>
+      <tr><td>Glóbulos blancos (leucocitos)</td><td>Defienden de microbios y enfermedades</td></tr>
+      <tr><td>Plaquetas</td><td>Reparan heridas y coagulan la sangre</td></tr>
+      <tr><td>Plasma</td><td>Líquido donde flotan las células</td></tr>
+    </table>
+    <p class="intro" style="margin-top:14px">Cuando estés listo, pasa a la pestaña <b>🎯 Quiz</b> para poner a prueba lo que aprendiste. ¡Puedes jugar todas las veces que quieras!</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="seccion">
+    <h2>🎯 Quiz: pon a prueba lo que sabes</h2>
+    <p class="intro">Responde las 8 preguntas. Al final verás tu puntaje y las respuestas correctas. ¡Puedes reintentar cuantas veces quieras!</p>
+    <div class="barra-progreso"><div class="barra-fill" id="barra"></div></div>
+    <div id="quiz-cont"></div>
+    <div class="resultado-final" id="resultado">
+      <div class="emoji" id="res-emoji">🎉</div>
+      <div>Tu puntaje:</div>
+      <div class="puntaje" id="res-puntaje">0 / 8</div>
+      <div id="res-msg" style="margin-bottom:14px"></div>
+      <button class="btn btn-verde" onclick="reiniciarQuiz()">🔄 Jugar de nuevo</button>
+    </div>
+  </section>
+
+  <!-- MEMORIA -->
+  <section id="memoria" class="seccion">
+    <h2>🧠 Juego de memoria</h2>
+    <p class="intro">Encuentra las parejas: cada componente con su función. Haz clic en dos cartas para voltearlas.</p>
+    <div class="memoria" id="memoria-cont"></div>
+    <p style="text-align:center;margin-top:10px"><button class="btn btn-rojo" onclick="iniciarMemoria()">🔄 Reiniciar memoria</button></p>
+    <div class="feedback bien" id="memo-win" style="text-align:center">¡Felicidades! 🎉 Encontraste todas las parejas.</div>
+  </section>
+
+  <footer>
+    Material educativo · Wise House School · Ciencia y Tecnología · 4to grado<br>
+    "Hoy pequeños emprendedores, mañana grandes líderes"
+  </footer>
+</div>
+
+<script>
+// Navegación
+function mostrar(id, btn){
+  document.querySelectorAll('.seccion').forEach(s=>s.classList.remove('activa'));
+  document.getElementById(id).classList.add('activa');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('activo'));
+  btn.classList.add('activo');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== QUIZ =====
+const preguntas = [
+  {q:"¿Cuál es la función de los glóbulos rojos?", op:["Defender de los microbios","Transportar el oxígeno","Tapar las heridas","Ser el líquido de la sangre"], correcta:1},
+  {q:"¿Qué sustancia da el color rojo a la sangre?", op:["La clorofila","El plasma","La hemoglobina","La insulina"], correcta:2},
+  {q:"¿Qué componente defiende al cuerpo de los microbios?", op:["Glóbulos blancos","Glóbulos rojos","Plaquetas","Plasma"], correcta:0},
+  {q:"¿Qué hacen las plaquetas cuando te cortas?", op:["Transportan oxígeno","Forman una barrera y coagulan la sangre","Producen microbios","Dan color a la sangre"], correcta:1},
+  {q:"¿Qué es el plasma?", op:["Una célula que ataca microbios","El líquido donde flotan las células","Un tipo de glóbulo rojo","Un hueso del cuerpo"], correcta:1},
+  {q:"¿Cuáles son las células MÁS numerosas de la sangre?", op:["Glóbulos blancos","Plaquetas","Glóbulos rojos","Plasma"], correcta:2},
+  {q:"¿Cuántos componentes principales tiene la sangre?", op:["2","3","4","5"], correcta:2},
+  {q:"¿Por qué es importante donar sangre?", op:["Porque sobra en el cuerpo","Porque ninguna máquina puede fabricarla y salva vidas","Porque hace más fuerte al donante","Porque no sirve para nada"], correcta:1}
+];
+let respuestas = [];
+
+function pintarQuiz(){
+  respuestas = new Array(preguntas.length).fill(null);
+  const cont = document.getElementById('quiz-cont');
+  cont.innerHTML = '';
+  document.getElementById('resultado').classList.remove('show');
+  preguntas.forEach((p,i)=>{
+    const card = document.createElement('div');
+    card.className='card';
+    let ops = p.op.map((o,j)=>`<button class="opcion" onclick="responder(${i},${j},this)">${o}</button>`).join('');
+    card.innerHTML = `<div class="pregunta">${i+1}. ${p.q}</div><div class="opciones" id="op-${i}">${ops}</div><div class="feedback" id="fb-${i}"></div>`;
+    cont.appendChild(card);
+  });
+  actualizarBarra();
+}
+function responder(i,j,btn){
+  if(respuestas[i]!==null) return;
+  respuestas[i]=j;
+  const correcta = preguntas[i].correcta;
+  const cont = document.getElementById('op-'+i);
+  const botones = cont.querySelectorAll('.opcion');
+  botones.forEach((b,k)=>{
+    b.disabled=true;
+    if(k===correcta) b.classList.add('correcta');
+    if(k===j && j!==correcta) b.classList.add('incorrecta');
+  });
+  const fb = document.getElementById('fb-'+i);
+  if(j===correcta){ fb.className='feedback bien'; fb.textContent='¡Correcto! 🎉'; }
+  else { fb.className='feedback mal'; fb.textContent='La respuesta correcta es: '+preguntas[i].op[correcta]; }
+  actualizarBarra();
+  if(respuestas.every(r=>r!==null)) mostrarResultado();
+}
+function actualizarBarra(){
+  const hechas = respuestas.filter(r=>r!==null).length;
+  document.getElementById('barra').style.width = (hechas/preguntas.length*100)+'%';
+}
+function mostrarResultado(){
+  let ok=0;
+  respuestas.forEach((r,i)=>{ if(r===preguntas[i].correcta) ok++; });
+  document.getElementById('res-puntaje').textContent = ok+' / '+preguntas.length;
+  const emoji = document.getElementById('res-emoji');
+  const msg = document.getElementById('res-msg');
+  if(ok===preguntas.length){ emoji.textContent='🏆'; msg.textContent='¡Perfecto! Eres un experto en la sangre.'; }
+  else if(ok>=6){ emoji.textContent='🎉'; msg.textContent='¡Muy bien! Sabes mucho sobre la sangre.'; }
+  else if(ok>=4){ emoji.textContent='👍'; msg.textContent='¡Buen intento! Repasa y vuelve a jugar.'; }
+  else { emoji.textContent='💪'; msg.textContent='Repasa la sección "Aprende" y vuelve a intentarlo.'; }
+  document.getElementById('resultado').classList.add('show');
+}
+function reiniciarQuiz(){ pintarQuiz(); window.scrollTo({top:0,behavior:'smooth'}); }
+pintarQuiz();
+
+// ===== MEMORIA =====
+const parejas = [
+  {a:"🔴 Glóbulos rojos", b:"Transportan el oxígeno"},
+  {a:"⚪ Glóbulos blancos", b:"Defienden de microbios"},
+  {a:"🟡 Plaquetas", b:"Tapan las heridas"},
+  {a:"💧 Plasma", b:"Líquido donde flotan las células"}
+];
+let cartas=[], volteadas=[], bloqueado=false, encontradas=0;
+function iniciarMemoria(){
+  cartas=[];
+  parejas.forEach((p,i)=>{ cartas.push({texto:p.a,par:i}); cartas.push({texto:p.b,par:i}); });
+  cartas.sort(()=>Math.random()-0.5);
+  volteadas=[]; encontradas=0; bloqueado=false;
+  document.getElementById('memo-win').style.display='none';
+  const cont=document.getElementById('memoria-cont');
+  cont.innerHTML='';
+  cartas.forEach((c,i)=>{
+    const el=document.createElement('div');
+    el.className='memo-card'; el.dataset.idx=i; el.textContent='?';
+    el.onclick=()=>voltear(i,el);
+    cont.appendChild(el);
+  });
+}
+function voltear(i,el){
+  if(bloqueado||el.classList.contains('volteada')||el.classList.contains('encontrada'))return;
+  el.classList.add('volteada'); el.textContent=cartas[i].texto;
+  volteadas.push({i,el});
+  if(volteadas.length===2){
+    bloqueado=true;
+    const [a,b]=volteadas;
+    if(cartas[a.i].par===cartas[b.i].par){
+      setTimeout(()=>{
+        a.el.classList.add('encontrada'); b.el.classList.add('encontrada');
+        a.el.classList.remove('volteada'); b.el.classList.remove('volteada');
+        volteadas=[]; bloqueado=false; encontradas++;
+        if(encontradas===parejas.length) document.getElementById('memo-win').style.display='block';
+      },500);
+    } else {
+      setTimeout(()=>{
+        a.el.classList.remove('volteada'); a.el.textContent='?';
+        b.el.classList.remove('volteada'); b.el.textContent='?';
+        volteadas=[]; bloqueado=false;
+      },900);
+    }
+  }
+}
+iniciarMemoria();
+</script>
+</body>
+</html>
